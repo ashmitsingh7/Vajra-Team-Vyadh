@@ -1,0 +1,7 @@
+MotorControl turntable
+MotorControl shoulder
+MotorControl elbow
+MotorControl wrist_pitch
+MotorControl wrist_yaw
+MotorControl wrist_roll
+MotorControl gripper

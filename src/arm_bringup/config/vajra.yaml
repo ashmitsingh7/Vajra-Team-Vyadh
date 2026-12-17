@@ -1,0 +1,10 @@
+/**:
+  ros__parameters:
+    lower_serial_port: "/dev/ttyUSB0"
+    upper_serial_port: "/dev/ttyUSB1"
+    serial_baud: 115200
+    # Communication timeout is TBD. 0 disables watchdog and fail-safe timeout.
+    communication_timeout_ms: 0
+    lower_identity: "VAJRA_LOWER"
+    upper_identity: "VAJRA_UPPER"
+    motor_output_limit: 255

@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1014">
+  <title>Vajra | Arm Control</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #0b1014;
+      color: #eef4f3;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+      --panel: #121a20;
+      --panel-raised: #172229;
+      --line: #26343b;
+      --muted: #91a29f;
+      --accent: #76e0bd;
+      --accent-dark: #143b34;
+      --danger: #ff6f72;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      background:
+        radial-gradient(ellipse at 18% -10%, #1b3932 0, transparent 38rem),
+        radial-gradient(ellipse at 100% 5%, #1a2c39 0, transparent 30rem),
+        #0b1014;
+    }
+    button { font: inherit; }
+    .shell { max-width: 1120px; margin: auto; padding: 28px 20px 44px; }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 8px 2px 24px;
+      border-bottom: 1px solid #26343b;
+    }
+    .brand { display: flex; align-items: center; gap: 14px; }
+    .mark {
+      display: grid;
+      width: 46px;
+      height: 46px;
+      place-items: center;
+      border: 1px solid #387a67;
+      border-radius: 14px;
+      background: linear-gradient(145deg, #1d4b40, #142720);
+      color: #a7f3d9;
+      font-size: 19px;
+      font-weight: 850;
+      letter-spacing: -.08em;
+    }
+    h1 { margin: 0; font-size: clamp(22px, 4vw, 29px); letter-spacing: -.035em; }
+    .subtitle { margin-top: 4px; color: var(--muted); font-size: 13px; }
+    .connection {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 9px 12px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #11191e;
+      color: #c1cfca;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 12px #76e0bd80; }
+    .notice {
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      margin: 18px 0;
+      padding: 13px 15px;
+      border: 1px solid #5b4427;
+      border-radius: 12px;
+      background: #211a12;
+      color: #e8c99a;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .notice strong { color: #f3d7ac; }
+    .section-heading {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 26px 2px 12px;
+    }
+    .section-heading h2 { margin: 0; font-size: 15px; letter-spacing: .01em; }
+    .section-heading span { color: var(--muted); font-size: 12px; }
+    .axes {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .card {
+      min-width: 0;
+      padding: 17px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: linear-gradient(155deg, #162128, #11181d 70%);
+      box-shadow: 0 12px 30px #00000014;
+    }
+    .card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 14px; }
+    .card h3 { margin: 0; font-size: 15px; font-weight: 680; }
+    .axis-tag {
+      color: #81928f;
+      font-size: 10px;
+      font-weight: 750;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+    .control-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+    .hold {
+      display: grid;
+      min-height: 58px;
+      place-items: center;
+      gap: 3px;
+      padding: 9px;
+      border: 1px solid #34454c;
+      border-radius: 11px;
+      background: #1b292f;
+      color: #edf5f2;
+      cursor: pointer;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      transition: background .12s, border-color .12s, transform .12s, box-shadow .12s;
+    }
+    .hold:hover { border-color: #52746c; background: #203832; }
+    .hold:active, .hold.is-active {
+      transform: translateY(1px);
+      border-color: #65c9a8;
+      background: #1c493d;
+      box-shadow: inset 0 0 0 1px #65c9a833, 0 0 18px #65c9a814;
+    }
+    .hold .arrow { color: var(--accent); font-size: 18px; line-height: 1; }
+    .hold .label { font-size: 12px; font-weight: 650; }
+    .wrist-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 11px; }
+    .wrist-axis {
+      padding: 14px;
+      border: 1px solid #2a3d42;
+      border-radius: 13px;
+      background: #10191e;
+    }
+    .wrist-axis h3 { margin: 0 0 12px; font-size: 14px; }
+    .wrist-axis .hold { min-height: 54px; }
+    .gripper-card { grid-column: span 1; }
+    .hint { margin: 14px 2px 0; color: #7f918d; font-size: 12px; line-height: 1.5; }
+    .bottom-bar {
+      position: sticky;
+      z-index: 2;
+      bottom: 12px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      gap: 14px;
+      margin-top: 24px;
+      padding: 12px;
+      border: 1px solid #543235;
+      border-radius: 15px;
+      background: #171315ed;
+      box-shadow: 0 12px 35px #0008;
+      backdrop-filter: blur(12px);
+    }
+    #status { min-width: 0; color: #aebbb7; font-size: 12px; overflow-wrap: anywhere; }
+    #stop {
+      min-width: 190px;
+      min-height: 52px;
+      padding: 10px 18px;
+      border: 1px solid #ff7b7f;
+      border-radius: 11px;
+      background: linear-gradient(180deg, #d94d53, #b9343b);
+      color: #fff;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 850;
+      letter-spacing: .045em;
+      box-shadow: 0 5px 16px #b9343b35;
+    }
+    #stop:hover { filter: brightness(1.09); }
+    #stop:active { transform: translateY(1px); }
+    button:focus-visible { outline: 2px solid #a7f3d9; outline-offset: 3px; }
+
+    @media (max-width: 760px) {
+      .axes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .gripper-card { grid-column: span 2; }
+    }
+    @media (max-width: 540px) {
+      .shell { padding: 18px 13px 30px; }
+      header { align-items: flex-start; }
+      .connection { padding: 8px; font-size: 0; }
+      .connection .dot { width: 10px; height: 10px; }
+      .axes { gap: 9px; }
+      .card { padding: 13px; }
+      .wrist-grid { grid-template-columns: 1fr; }
+      .wrist-axis { padding: 12px; }
+      .wrist-axis .control-pair { grid-template-columns: 1fr 1fr; }
+      .bottom-bar { grid-template-columns: 1fr; }
+      #stop { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <div class="brand">
+      <div class="mark" aria-hidden="true">V</div>
+      <div>
+        <h1>Vajra Control</h1>
+        <div class="subtitle">Manual arm operation · press and hold to move</div>
+      </div>
+    </div>
+    <div class="connection"><span class="dot"></span> Local control ready</div>
+  </header>
+
+  <aside class="notice">
+    <span aria-hidden="true">⚠</span>
+    <div><strong>Use with care.</strong> Buttons command motion while held and send a stop when released. Confirm the arm is supported, keep clear of moving parts, and have a physical emergency stop available.</div>
+  </aside>
+
+  <div class="section-heading">
+    <h2>Arm axes</h2>
+    <span>Release any button to stop motion</span>
+  </div>
+  <div class="axes">
+    <section class="card">
+      <div class="card-top"><h3>Turntable</h3><span class="axis-tag">Base</span></div>
+      <div class="control-pair">
+        <button class="hold" data-axis="turntable" data-value="-255" aria-label="Turntable left"><span class="arrow">←</span><span class="label">Left</span></button>
+        <button class="hold" data-axis="turntable" data-value="255" aria-label="Turntable right"><span class="arrow">→</span><span class="label">Right</span></button>
+      </div>
+    </section>
+    <section class="card">
+      <div class="card-top"><h3>Shoulder</h3><span class="axis-tag">Lift</span></div>
+      <div class="control-pair">
+        <button class="hold" data-axis="shoulder" data-value="-255" aria-label="Shoulder down"><span class="arrow">↓</span><span class="label">Down</span></button>
+        <button class="hold" data-axis="shoulder" data-value="255" aria-label="Shoulder up"><span class="arrow">↑</span><span class="label">Up</span></button>
+      </div>
+    </section>
+    <section class="card">
+      <div class="card-top"><h3>Elbow</h3><span class="axis-tag">Bend</span></div>
+      <div class="control-pair">
+        <button class="hold" data-axis="elbow" data-value="-255" aria-label="Elbow extend"><span class="arrow">−</span><span class="label">Extend</span></button>
+        <button class="hold" data-axis="elbow" data-value="255" aria-label="Elbow flex"><span class="arrow">+</span><span class="label">Flex</span></button>
+      </div>
+    </section>
+  </div>
+
+  <div class="section-heading">
+    <h2>Wrist and gripper</h2>
+    <span>Yaw and roll can be held together</span>
+  </div>
+  <div class="axes">
+    <section class="card" style="grid-column: span 2">
+      <div class="card-top"><h3>Differential wrist</h3><span class="axis-tag">Pitch · Yaw · Roll</span></div>
+      <div class="wrist-grid">
+        <div class="wrist-axis">
+          <h3>Pitch</h3>
+          <div class="control-pair">
+            <button class="hold" data-axis="pitch" data-value="-255" aria-label="Wrist pitch down"><span class="arrow">↓</span><span class="label">Down</span></button>
+            <button class="hold" data-axis="pitch" data-value="255" aria-label="Wrist pitch up"><span class="arrow">↑</span><span class="label">Up</span></button>
+          </div>
+        </div>
+        <div class="wrist-axis">
+          <h3>Yaw</h3>
+          <div class="control-pair">
+            <button class="hold" data-axis="yaw" data-value="-255" aria-label="Wrist yaw left"><span class="arrow">↶</span><span class="label">Left</span></button>
+            <button class="hold" data-axis="yaw" data-value="255" aria-label="Wrist yaw right"><span class="arrow">↷</span><span class="label">Right</span></button>
+          </div>
+        </div>
+        <div class="wrist-axis">
+          <h3>Roll</h3>
+          <div class="control-pair">
+            <button class="hold" data-axis="roll" data-value="-255" aria-label="Wrist roll counterclockwise"><span class="arrow">↺</span><span class="label">CCW</span></button>
+            <button class="hold" data-axis="roll" data-value="255" aria-label="Wrist roll clockwise"><span class="arrow">↻</span><span class="label">CW</span></button>
+          </div>
+        </div>
+      </div>
+      <p class="hint">Yaw drives both differential motors in the same direction. Roll drives them in opposite directions.</p>
+    </section>
+    <section class="card gripper-card">
+      <div class="card-top"><h3>Gripper</h3><span class="axis-tag">Open / close</span></div>
+      <div class="control-pair">
+        <button class="hold" data-axis="gripper" data-value="-255" aria-label="Close gripper"><span class="arrow">−</span><span class="label">Close</span></button>
+        <button class="hold" data-axis="gripper" data-value="255" aria-label="Open gripper"><span class="arrow">+</span><span class="label">Open</span></button>
+      </div>
+    </section>
+  </div>
+
+  <div class="bottom-bar">
+    <div id="status" role="status" aria-live="polite">Ready. Arm hardware connection is not confirmed by this page.</div>
+    <button id="stop">STOP ALL MOTORS</button>
+  </div>
+</main>
+
+<script>
+const axes = {
+  turntable: 0,
+  shoulder: 0,
+  elbow: 0,
+  pitch: 0,
+  yaw: 0,
+  roll: 0,
+  gripper: 0
+};
+const status = document.querySelector('#status');
+let requestQueue = Promise.resolve();
+
+function commandString() {
+  return Object.entries(axes)
+    .map(([axis, value]) => axis + '=' + value)
+    .join(',');
+}
+
+function send(command) {
+  requestQueue = requestQueue.then(async () => {
+    const response = await fetch('/command', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+      body: 'command=' + encodeURIComponent(command)
+    });
+    if (!response.ok) throw new Error('HTTP ' + response.status);
+    status.textContent = command === 'x'
+      ? 'Stop command sent.'
+      : 'Command sent. Hardware motion is not confirmed.';
+  }).catch((error) => {
+    status.textContent = 'Control link error: ' + error.message;
+  });
+  return requestQueue;
+}
+
+function sendCurrentAxes() {
+  return send(commandString());
+}
+
+function stopAll() {
+  for (const axis of Object.keys(axes)) axes[axis] = 0;
+  document.querySelectorAll('.hold.is-active').forEach((button) => {
+    button.classList.remove('is-active');
+  });
+  return send('x');
+}
+
+document.querySelectorAll('.hold').forEach((button) => {
+  const begin = (event) => {
+    event.preventDefault();
+    const axis = button.dataset.axis;
+    const value = Number(button.dataset.value);
+    if (axes[axis] === value) return;
+    axes[axis] = value;
+    button.classList.add('is-active');
+    sendCurrentAxes();
+  };
+  const end = (event) => {
+    if (event) event.preventDefault();
+    const axis = button.dataset.axis;
+    if (axes[axis] !== Number(button.dataset.value)) return;
+    axes[axis] = 0;
+    button.classList.remove('is-active');
+    sendCurrentAxes();
+  };
+  button.addEventListener('pointerdown', (event) => {
+    begin(event);
+    if (button.setPointerCapture) button.setPointerCapture(event.pointerId);
+  });
+  button.addEventListener('pointerup', end);
+  button.addEventListener('pointercancel', end);
+  button.addEventListener('lostpointercapture', end);
+  button.addEventListener('contextmenu', (event) => event.preventDefault());
+});
+
+document.querySelector('#stop').addEventListener('click', stopAll);
+window.addEventListener('blur', stopAll);
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) stopAll();
+});
+</script>
+</body>
+</html>
