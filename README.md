@@ -1,9 +1,8 @@
 # Vajra
 
-Vajra is adapted from Team Vyadh's IRC26 manual-control stack. It keeps
-the ROS 2 Humble packages, keyboard/GCS `String` input, custom joint messages,
-launch package, and encoder merger, while replacing Bluetooth/RFCOMM with two
-independent USB serial links.
+Vajra is a ROS 2 Humble manual arm-control project with keyboard/GCS `String`
+input, custom joint messages, a launch package, and an encoder merger. The two
+ESP32 boards communicate with the host over independent USB serial links.
 
 ## Hardware
 
